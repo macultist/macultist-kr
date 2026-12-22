@@ -34,14 +34,14 @@
   function takeHome(gross, free, fam, kids, rate) {
     var pay = Math.max(0, gross - free);
     var base = Math.min(Math.max(Math.floor(pay / 1000) * 1000, R.pensionMin), R.pensionMax);
-    var pension = floor10(base * R.pension);
+    var pension = gross > 0 ? floor10(base * R.pension) : 0; // 월급이 없으면 하한액도 떼지 않음
     var health = floor10(Math.min(pay * 0.0719, R.healthCapTotal) / 2);
     var care = floor10(pay * R.care);
     var employ = floor10(pay * R.employ);
     var tax = floor10(Math.max(0, tableTax(pay, fam) - childCut(kids)) * rate / 100);
     var local = floor10(tax * 0.1);
     var cut = pension + health + care + employ + tax + local;
-    return { pay: pay, pension: pension, health: health, care: care, employ: employ, tax: tax, local: local, cut: cut, net: gross - cut };
+    return { pay: pay, pension: pension, health: health, care: care, employ: employ, tax: tax, local: local, cut: cut, net: Math.max(0, gross - cut) };
   }
 
   g.Salary = { R: R, tableTax: tableTax, childCut: childCut, takeHome: takeHome };
