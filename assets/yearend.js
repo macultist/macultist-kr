@@ -43,14 +43,14 @@
   }
   // 4대보험료 추정(2026년 요율). ponytail: 국민연금 상한을 한 해 내내 659만 원으로 봄, 정확히는 명세서 합계를 넣음
   function insurance(gross) { return fl(Math.min(gross, 659 * M * 12) * .0475 + gross * (.03595 + .004724 + .009)); }
-  // o: gross, fam(기본공제 인원), kids(9~20세 자녀), ins, credit, debit, market, rent, other(그 밖의 세액공제), paid(이미 낸 소득세)
+  // o: gross, fam(기본공제 인원), kids(기본공제 받는 자녀 전체, 카드 한도용), creditKids(그중 자녀세액공제 대상, 없으면 kids), ins, credit, debit, market, rent, other(그 밖의 세액공제), paid(이미 낸 소득세)
   function settle(o) {
     var r = { earned: earnedDeduction(o.gross), basic: o.fam * 150 * M, ins: o.ins };
     r.card = cardDeduction(o.gross, o.credit, o.debit, o.market, o.kids);
     r.base = Math.max(0, o.gross - r.earned - r.basic - r.ins - r.card);
     r.tax = tax(r.base);
     r.earnedCredit = earnedCredit(o.gross, r.tax);
-    r.childCredit = childCredit(o.kids);
+    r.childCredit = childCredit(o.creditKids === undefined ? o.kids : o.creditKids);
     r.rentCredit = rentCredit(o.gross, o.rent).credit;
     r.final = Math.max(0, r.tax - r.earnedCredit - r.childCredit - r.rentCredit - o.other);
     r.refund = o.paid - r.final;                 // 양수면 환급, 음수면 추가 납부

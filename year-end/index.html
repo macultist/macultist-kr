@@ -47,10 +47,22 @@
       <select id="fam"></select>
     </div>
     <div class="field">
-      <label for="kids">그 가운데 9~20세 자녀</label>
+      <label for="kids">그중 자녀 수</label>
       <select id="kids"></select>
+      <div class="hint">2006년 이후 태어난 자녀 모두. 장애인은 나이 무관</div>
+    </div>
+    <div class="field">
+      <label for="ckids">2016년까지 태어난 자녀</label>
+      <select id="ckids"></select>
+      <div class="hint">자녀 수 가운데 자녀 세액공제 대상</div>
+    </div>
+    <div class="field" id="midBox" hidden>
+      <label for="mid">2017~2018년에 태어난 자녀</label>
+      <select id="mid"></select>
+      <div class="hint">세액공제는 없지만 매달 세금은 덜 뗍니다. 뗀 소득세 추정에만 씁니다</div>
     </div>
   </div>
+  <p class="meta" id="kidsNote" role="status"></p>
   <div class="row">
     <div class="field">
       <label for="paid">올해 뗀 소득세 합계 (만 원)</label>
@@ -150,7 +162,7 @@
 <p>산출세액이 130만 원 이하이면 그 55%, 130만 원을 넘으면 71만 5천 원에 초과분의 30%를 더한 금액을 빼 줍니다. 다만 총급여에 따라 한도가 있습니다. 총급여 3,300만 원 이하는 74만 원, 7,000만 원 이하는 74만 원에서 조금씩 줄어 최저 66만 원, 1억 2천만 원 이하는 최저 50만 원, 그보다 많으면 최저 20만 원입니다.</p>
 
 <h3>자녀세액공제 (소득세법 제59조의2)</h3>
-<p>기본공제 대상인 자녀가 1명이면 25만 원, 2명이면 55만 원, 3명부터는 1명마다 40만 원씩 더합니다. 2026년 귀속에는 9세 이상이면서 2016년 12월 31일까지 태어난 자녀가 대상입니다. 2017년에 태어난 자녀는 2026년에 9세가 되지만 대상이 아닙니다. 매달 월급에서 세금을 뗄 때 쓰는 간이세액표는 8세부터 20세까지 자녀를 세기 때문에, 2017년과 2018년에 태어난 자녀는 달마다 세금은 덜 뗐어도 연말정산에서는 이 공제를 받지 못합니다. 위 계산기의 "9~20세 자녀" 칸에도 2017년생은 빼고 넣어야 자녀 세액공제가 맞게 나옵니다. 다만 그 칸은 카드 공제 한도에도 함께 쓰이므로, 9세 이하 자녀가 있으면 카드 한도가 실제보다 작게 잡힐 수 있습니다.</p>
+<p>기본공제 대상인 자녀가 1명이면 25만 원, 2명이면 55만 원, 3명부터는 1명마다 40만 원씩 더합니다. 2026년 귀속에는 9세 이상이면서 2016년 12월 31일까지 태어난 자녀가 대상입니다. 2017년에 태어난 자녀는 2026년에 9세가 되지만 대상이 아닙니다. 매달 월급에서 세금을 뗄 때 쓰는 간이세액표는 8세부터 20세까지 자녀를 세기 때문에, 2017년과 2018년에 태어난 자녀는 달마다 세금은 덜 뗐어도 연말정산에서는 이 공제를 받지 못합니다. 그래서 위 계산기는 자녀 칸을 둘로 나눴습니다. "그중 자녀 수"는 카드 공제 한도에, "2016년까지 태어난 자녀"는 자녀 세액공제에 씁니다. 뗀 소득세를 비워 두면 2017년과 2018년에 태어난 자녀 수도 물어 매달 뗀 세금을 추정합니다.</p>
 
 <h2>계산 예시</h2>
 <div class="table-scroll"><table>
@@ -210,7 +222,7 @@
 
 <script src="/assets/taxtable.js"></script>
 <script src="/assets/calc.js"></script>
-<script src="/assets/yearend.js"></script>
+<script src="/assets/yearend.js?v=2"></script>
 <script>
 (function () {
   var $ = function (id) { return document.getElementById(id); };
@@ -218,13 +230,17 @@
   var num = function (id) { return Math.max(0, +$(id).value || 0) * 10000; };
   var i;
   for (i = 1; i <= 11; i++) $('fam').add(new Option(i + '명', i));
-  for (i = 0; i <= 7; i++) $('kids').add(new Option(i + '명', i));
+  ['kids', 'ckids', 'mid'].forEach(function (id) { for (i = 0; i <= 7; i++) $(id).add(new Option(i + '명', i)); });
   function run() {
-    var gross = num('gross'), fam = +$('fam').value, kids = Math.min(+$('kids').value, fam - 1);
+    var gross = num('gross'), fam = +$('fam').value, kids = Math.min(+$('kids').value, fam - 1), ckids = Math.min(+$('ckids').value, kids);
     var insGuess = $('ins').value === '', paidGuess = $('paid').value === '';
+    $('midBox').hidden = !paidGuess || kids <= ckids;
+    var mid = Math.min(+$('mid').value, kids - ckids);   // 간이세액표는 8세부터 셈: 2017, 2018년생 포함
+    $('kidsNote').textContent = +$('kids').value > kids ? '자녀 수가 기본공제 인원보다 많아 자녀 ' + kids + '명으로 계산했습니다. 기본공제 인원을 먼저 맞춰 주세요.'
+      : +$('ckids').value > ckids ? '2016년까지 태어난 자녀가 자녀 수보다 많아 ' + ckids + '명으로 계산했습니다.' : '';
     var ins = insGuess ? YearEnd.insurance(gross) : num('ins');
-    var paid = paidGuess ? Math.max(0, Salary.tableTax(gross / 12, fam) - Salary.childCut(kids)) * 12 : num('paid');
-    var r = YearEnd.settle({ gross: gross, fam: fam, kids: kids, ins: ins, credit: num('credit'), debit: num('debit'),
+    var paid = paidGuess ? Math.max(0, Salary.tableTax(gross / 12, fam) - Salary.childCut(ckids + mid)) * 12 : num('paid');
+    var r = YearEnd.settle({ gross: gross, fam: fam, kids: kids, creditKids: ckids, ins: ins, credit: num('credit'), debit: num('debit'),
       market: num('market'), rent: num('rent'), other: num('other'), paid: paid });
     $('label').textContent = (r.refund < 0 ? '예상 추가 납부액' : '예상 환급액') + ' (지방소득세 포함)';
     $('net').textContent = won(Math.abs(r.refundAll));
