@@ -67,7 +67,10 @@
   if (io) {
     var alive = false;
     var waits = $$('.home h2, .card, .home .wrap > p, .guides > div, .how .wrap > *, .list li, .sources')
-      .filter(function (e) { return e.getBoundingClientRect().top >= innerHeight; }).concat($$('#lines > *'));
+      .filter(function (e) {
+        // 광고는 절대 숨기지 않음 (애드센스 정책)
+        return e.getBoundingClientRect().top >= innerHeight && !e.closest('.adsbygoogle, .google-auto-placed') && !e.querySelector('.adsbygoogle, .google-auto-placed');
+      }).concat($$('#lines > *'));
     var seen = new IntersectionObserver(function (es) {
       var i = 0; alive = true;
       es.forEach(function (e) {
